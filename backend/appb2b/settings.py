@@ -4,6 +4,7 @@ Django settings for appb2b project.
 
 from pathlib import Path
 from datetime import timedelta
+import os
 from os import getenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
