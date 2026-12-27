@@ -1,5 +1,5 @@
 # Merges Dependabot's minor and patch updates once every other check on the pull request has passed.
-# Major updates, failing checks and pull requests without a passing check wait for a person.
+# A code scan alone does not count as a test. Major updates, failing checks and pull requests without a passing check wait for a person.
 name: Dependabot merge
 on: pull_request
 permissions: {}
@@ -21,9 +21,9 @@ jobs:
         run: |
           sleep 60
           for i in $(seq 1 80); do
-            runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[]|select(.app.slug=="github-actions" and .name!="merge")|{s:.status,c:.conclusion}]')
+            runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[]|select(.app.slug=="github-actions" and .name!="merge")|{n:.name,s:.status,c:.conclusion}]')
             [ "$(jq '[.[]|select(.s!="completed")]|length' <<<"$runs")" = 0 ] && break
             sleep 30
           done
-          jq -e 'length>0 and all(.[]; .s=="completed" and (.c=="success" or .c=="skipped" or .c=="neutral")) and any(.[]; .c=="success")' <<<"$runs" || { echo "Not every check passed. A person decides."; exit 0; }
+          jq -e 'length>0 and all(.[]; .s=="completed" and (.c=="success" or .c=="skipped" or .c=="neutral")) and any(.[]; .c=="success" and (.n|startswith("Analyze")|not))' <<<"$runs" || { echo "Not every check passed. A person decides."; exit 0; }
           gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$SHA"
