@@ -1,0 +1,29 @@
+# Merges Dependabot's minor and patch updates once every other check on the pull request has passed.
+# Major updates, failing checks and pull requests without a passing check wait for a person.
+name: Dependabot merge
+on: pull_request
+permissions: {}
+jobs:
+  merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'maddixmhn/balerion'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: { contents: write, pull-requests: write, checks: read }
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@21025c705c08248db411dc16f3619e6b5f9ea21a # v2
+      - if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          sleep 60
+          for i in $(seq 1 80); do
+            runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[]|select(.app.slug=="github-actions" and .name!="merge")|{s:.status,c:.conclusion}]')
+            [ "$(jq '[.[]|select(.s!="completed")]|length' <<<"$runs")" = 0 ] && break
+            sleep 30
+          done
+          jq -e 'length>0 and all(.[]; .s=="completed" and (.c=="success" or .c=="skipped" or .c=="neutral")) and any(.[]; .c=="success")' <<<"$runs" || { echo "Not every check passed. A person decides."; exit 0; }
+          gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$SHA"
