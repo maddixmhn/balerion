@@ -77,6 +77,10 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.1.1",
+    "autoprefixer": "^10.4.23",
+    "eslint": "^10.8.0",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
     "autoprefixer": "^10.7.1",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -88,6 +92,7 @@
     "tailwindcss-animate": "^1.0.7",
     "tw-animate-css": "^1.5.0",
     "typescript": "~5.9.3",
+    "typescript-eslint": "^8.65.0",
     "typescript-eslint": "^8.46.4",
     "vite": "^8.4.6"
     "typescript-eslint": "^8.76.0",
