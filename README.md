@@ -1,5 +1,7 @@
 # Balerion (React + Django)
 
+[فارسی](README.fa.md)
+
 Fullstack bilingual website with:
 - Frontend: React + Vite + TypeScript + Tailwind
 - Backend: Django + DRF + JWT
