@@ -64,8 +64,6 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "vaul": "^1.1.2",
-    "vite-plugin-pwa": "^1.2.0",
-    "workbox-window": "^7.4.0",
     "zod": "^4.3.5"
   },
   "devDependencies": {
