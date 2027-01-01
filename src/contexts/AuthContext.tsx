@@ -110,7 +110,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    refreshUser();
+    // Start the asynchronous profile refresh after mount; its token and error
+    // handling remain in refreshUser, including the no-token loading reset.
+    let mounted = true;
+    queueMicrotask(() => {
+      if (mounted) void refreshUser();
+    });
+    return () => { mounted = false; };
   }, [refreshUser]);
 
   const login = async (email: string, password: string) => {
